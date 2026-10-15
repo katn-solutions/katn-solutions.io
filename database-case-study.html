@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Case Study: self-hosted relational databases on Kubernetes — PostgreSQL via CloudNativePG, MySQL via Percona — with high availability, point-in-time recovery, and automated backups in the customer's own cloud, about 3× below managed RDS, with no extension lock-in and backups you can actually test.">
+    <title>KATN Solutions | Self-Hosted Database Case Study</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" href="favicon-192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <style>
+        .cs-section { padding: 4rem 0; }
+        .cs-section:nth-of-type(even) { background: var(--light-gray); }
+        .cs-section h2 { color: var(--navy-blue); font-size: 2rem; margin-bottom: 1.5rem; text-align: center; }
+        .cs-section h3 { color: var(--navy-blue); font-size: 1.3rem; margin: 2rem 0 0.75rem; text-align: center; }
+        .cs-section p { color: var(--black); line-height: 1.8; margin: 0 auto 1rem; max-width: 68ch; text-align: center; }
+        .cs-lead { font-size: 1.15rem; font-weight: 600; }
+        .cs-table-wrap { overflow-x: auto; max-width: 900px; margin: 1.5rem auto; }
+        .cs-compare { width: 100%; border-collapse: collapse; font-size: 1rem; }
+        .cs-compare th, .cs-compare td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #ddd; }
+        .cs-compare thead th { background: var(--navy-blue); color: var(--white); }
+        .cs-compare tbody tr:nth-child(even) { background: rgba(0,31,63,0.03); }
+        .cs-compare .cs-baseline td { border-left: 4px solid var(--gold); font-weight: 700; }
+        .cs-compare .cs-mult { color: var(--gold); font-weight: 700; text-align: right; white-space: nowrap; }
+        .cs-compare td.cs-price { text-align: right; white-space: nowrap; }
+        .cs-compare td.cs-win { color: var(--gold); font-weight: 700; }
+        .cs-callout { border-left: 4px solid var(--gold); background: var(--white); padding: 1.25rem 1.5rem; margin: 1.5rem auto; border-radius: 0 8px 8px 0; box-shadow: 0 2px 10px rgba(0,31,63,0.06); max-width: 72ch; }
+        .cs-callout p { text-align: left; max-width: none; margin: 0; }
+        .cs-note { font-size: 0.9rem; color: var(--medium-gray); max-width: 70ch; margin: 1rem auto 0; text-align: center; }
+        .cs-figure { max-width: 960px; margin: 2rem auto 0.5rem; }
+        .cs-figure img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid #ddd; box-shadow: 0 4px 24px rgba(0,31,63,0.18); }
+        .cs-figure figcaption { font-size: 0.9rem; color: var(--medium-gray); text-align: center; max-width: 72ch; margin: 0.85rem auto 0; line-height: 1.6; }
+        .cs-cta { text-align: center; padding: 4rem 0; }
+        .cs-cta p { margin-left: auto; margin-right: auto; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <a href="index.html">
+                    <img src="images/logo-shield.png" alt="" class="logo-shield">
+                    <div class="logo-text">
+                        <span class="logo-name">KATN</span>
+                        <span class="logo-name logo-name-sub">SOLUTIONS</span>
+                        <span class="logo-tagline">Software Consulting &bull; Security Review</span>
+                        <span class="logo-tagline">&bull; Backend Infrastructure</span>
+                    </div>
+                </a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html#ai-automation">AI Automation</a></li>
+                <li><a href="index.html#standards">Engineering Standards</a></li>
+                <li><a href="index.html#services">Services</a></li>
+                <li><a href="index.html#expertise">Expertise</a></li>
+                <li><a href="index.html#achievements">Achievements</a></li>
+                <li><a href="case-studies.html">Case Studies</a></li>
+                <li><a href="index.html#team">Leadership</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Databases You Control</h2>
+                <p class="tagline">Production SQL databases — high availability, point-in-time recovery, and automated backups — running in your own cloud at roughly a third the cost of managed RDS.</p>
+                <p class="value-prop">Operator-driven databases on Kubernetes — PostgreSQL on CloudNativePG, MySQL on Percona — with streaming-replication HA, continuous archiving to your own object storage, recovery to any second, and backups cheap enough to test every night. All declarative, all in Git, and portable to any cloud or bare metal.</p>
+                <a href="#the-numbers" class="cta-button">See the Numbers</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>The Problem</h2>
+            <p class="cs-lead">A managed database is convenient right up until it's load-bearing — then it gets expensive in three different ways at once.</p>
+
+            <h3>1. You rent peak capacity, forever, with a premium on top</h3>
+            <p>A managed instance is sized for the workload's ceiling and billed at that size every hour, whether or not you're near it — doubled again the moment you turn on high availability, and marked up over the raw infrastructure underneath for the convenience of not running it yourself. That's a fair trade for one small database. Across a fleet of large ones it becomes the single biggest line on the cloud bill, and it only ever grows.</p>
+
+            <h3>2. The extension list is whatever the vendor blesses</h3>
+            <p>A managed service supports the extensions it chooses to. The sharpest example: managed RDS and Aurora <strong>do not support the TimescaleDB extension</strong>. If your workload depends on it, the managed service isn't a pricier equivalent — it isn't an equivalent at all. You find this out after you've built on it.</p>
+
+            <h3>3. Backups you can't afford to test</h3>
+            <p>Everyone takes backups. Almost nobody tests them, because on a managed service <em>testing</em> a restore provisions a brand-new, full-price instance plus a full second copy of the storage — real, billed infrastructure that someone has to stand up and remember to tear down. So the restore drill becomes a project, the project gets deferred, and teams discover whether their backups actually work during the incident — the worst possible time to find out.</p>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>The Platform</h2>
+            <p>We run the database as a first-class, declarative object in Kubernetes, in the customer's own cloud account — <strong>PostgreSQL on CloudNativePG</strong>, <strong>MySQL on the Percona operator</strong>, same operational model either way. High availability is <strong>streaming replication</strong> with automatic failover: a primary and its replicas, each on its own volume, the operator promoting a replica the instant the primary goes. Backups are <strong>continuous transaction-log archiving plus scheduled base backups</strong> (WAL for PostgreSQL, binlog for MySQL), compressed and encrypted, to the customer's own object storage — and point-in-time recovery to <em>any</em> second inside the retention window.</p>
+
+            <h3>Declarative, reproducible, and yours</h3>
+            <p>The entire database — version, replica count, failover policy, backup schedule, roles, tuning — is configuration in a Git control repository, continuously reconciled. There's no console ritual and no drift: what's in Git is what's running. Because it's self-hosted, you also get back the control a managed service takes away — separate transaction-log storage, full engine-parameter tuning, superuser, and any extension or plugin you can install.</p>
+
+            <h3>It isn't free — it's cheaper</h3>
+            <p>Self-hosting trades a metered, per-instance premium for a fixed platform cost and the people to run it: the operator, version upgrades, patching, and restore drills are real work. The economics flip the moment that platform is amortized across more than a couple of databases — and most teams running Kubernetes already have it. Past that point, each new database is a few gigabytes of storage and some compute on nodes you already run, not another rented instance with a floor and a markup.</p>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>Backups You Can Actually Test</h2>
+            <p>This is the part that doesn't show up in a per-hour price comparison, and it's the one operators feel most. Because an operator-driven restore is <em>just another manifest</em> — a new cluster that bootstraps from the backup and replays the transaction log to a timestamp you name — testing a restore is a <code>kubectl apply</code> into a throwaway namespace on nodes you already run. It's cheap enough to run <strong>every night in CI</strong> and assert the recovered data is correct, which is the only thing that turns a backup from a hope into a guarantee.</p>
+            <div class="cs-table-wrap">
+                <table class="cs-compare">
+                    <thead>
+                        <tr><th>Proving a restore works</th><th>Managed RDS</th><th>Self-hosted (operator-driven)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>How you test it</td><td>Provision a new instance from a snapshot / PITR</td><td class="cs-win">Apply a recovery manifest to a scratch namespace</td></tr>
+                        <tr><td>What it stands up</td><td>A full, paid instance + a second copy of the storage</td><td class="cs-win">Pods on existing nodes + transient disk</td></tr>
+                        <tr><td>Marginal cost of one test</td><td>Instance-hours + full storage for the test window</td><td class="cs-win">Pennies on compute you already have</td></tr>
+                        <tr class="cs-baseline"><td>Run it nightly in CI?</td><td>Not realistically — it's a budget line</td><td>Yes — it's a cron job</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="cs-callout">
+                <p>On a managed service, "we test our point-in-time recovery every night and verify the result" is a project nobody funds. On a self-hosted operator it's a scheduled manifest. That difference — not the monthly bill — is usually what people mean when they say the self-hosted platform made backup and recovery feel like a non-event.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>Visibility a Managed Service Won't Give You</h2>
+            <p>Because the database runs as pods you own, it exposes its full internal state as Prometheus metrics — scraped by a <code>PodMonitor</code> straight into the same <a href="observability-case-study.html">observability stack</a> where the rest of your telemetry already lives. Not a walled-off vendor console with a seven-day retention window: your metrics, your dashboards, your retention, cross-linked with the application traces and logs around them.</p>
+            <p>And the depth is the point. These are the <strong>open-source dashboards that ship with the operators</strong> — no custom instrumentation required: per-instance replication and WAL-archive lag, recovery points, connection saturation, transaction-ID wraparound, buffer and cache behavior, longest-running transaction, deadlocks, and blocked queries — live, per cluster.</p>
+            <figure class="cs-figure">
+                <img src="images/cnpg-dashboard.png" alt="CloudNativePG Grafana dashboard: per-instance health, replication and write/flush/replay lag, WAL-archive status, last base backup and first recoverable point, connection counts, and transaction-ID wraparound across a three-node PostgreSQL cluster.">
+                <figcaption>The open-source <a href="https://grafana.com/grafana/dashboards/20417-cloudnativepg/" target="_blank" rel="noopener">CloudNativePG dashboard</a> — replication and write/flush/replay lag, WAL-archive and backup status, recovery point, connections, and per-instance health across a three-node cluster, out of the box.</figcaption>
+            </figure>
+            <figure class="cs-figure">
+                <img src="images/percona-mysql-dashboard.png" alt="Percona MySQL Overview Grafana dashboard: uptime, queries per second, InnoDB buffer pool size and share of RAM, and metric sections for connections, table locks, temporary objects, sorts, network, memory, command handlers, query cache, and files and tables.">
+                <figcaption>The same depth for MySQL — Percona's <a href="https://grafana.com/grafana/dashboards/7362" target="_blank" rel="noopener">MySQL Overview</a> dashboard: QPS, InnoDB buffer pool, connections, handlers, memory, locks, and more, all as Prometheus metrics in your own Grafana.</figcaption>
+            </figure>
+            <div class="cs-callout">
+                <p>Managed RDS gives you Performance Insights and a fixed menu of CloudWatch metrics — in AWS's console, on AWS's retention. Here you get the engine's own internals, in your own observability stack, kept as long as you like and correlated with everything else you run. We've never seen this level of detail out of RDS.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>Proven in Production</h2>
+            <p>This isn't a paper design. At <strong>Terrace</strong>, a crypto trading platform, we ran CloudNativePG and managed RDS side by side in production and then standardized on CloudNativePG:</p>
+            <div class="achievement-grid">
+                <div class="achievement-card">
+                    <h3>Cheaper <em>and</em> Faster Than RDS</h3>
+                    <p class="achievement-impact">~3× lower cost · better performance · trivial backups</p>
+                    <p>Running both in production, CloudNativePG came out both more economical and more performant — dedicated, right-sized nodes, a separate WAL volume, and full engine tuning, with none of the managed-service abstraction between Postgres and the disk. The Barman backup integration made maintenance, backup, and recovery a non-event.</p>
+                </div>
+                <div class="achievement-card">
+                    <h3>Workloads RDS Can't Run at Any Price</h3>
+                    <p class="achievement-impact">Multi-terabyte TimescaleDB · unavailable on RDS</p>
+                    <p>Terrace's market-data stores were multi-terabyte TimescaleDB clusters. Managed RDS doesn't offer the TimescaleDB extension at all — so for the core workload it was never a cost comparison. Self-hosting was the only option that ran the database the business actually needed.</p>
+                </div>
+            </div>
+            <p style="margin-top:2rem;">That proof is PostgreSQL, but the architecture isn't engine-specific. The same declarative, operator-driven model runs <strong>MySQL on Percona</strong> with the same HA, the same object-storage backups and point-in-time recovery, and the same economics — one operational pattern across both engines, rather than a different managed product and a different bill for each.</p>
+        </div>
+    </section>
+
+    <section id="the-numbers" class="cs-section">
+        <div class="container">
+            <h2>The Numbers</h2>
+            <p>Matched configurations — same CPU and memory, same copies of the data, same high-availability posture, same point-in-time recovery — priced against current public list prices. CloudNativePG is the baseline row.</p>
+
+            <h3>One large production database (HA, ~1.3 TB)</h3>
+            <div class="cs-table-wrap">
+                <table class="cs-compare">
+                    <thead>
+                        <tr><th>Option</th><th class="cs-price">~$/month</th><th class="cs-mult">vs. CNPG</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="cs-baseline"><td>CloudNativePG — self-hosted (on-demand nodes)</td><td class="cs-price">~$1,945</td><td class="cs-mult">—</td></tr>
+                        <tr><td>CloudNativePG — with committed-use compute</td><td class="cs-price">~$1,500</td><td class="cs-mult">0.8×</td></tr>
+                        <tr><td>Managed RDS (Multi-AZ + read replica)</td><td class="cs-price">~$5,280</td><td class="cs-mult">~2.7–3.5×</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>A full production fleet (an enterprise SaaS platform)</h3>
+            <div class="cs-table-wrap">
+                <table class="cs-compare">
+                    <thead>
+                        <tr><th>Workload</th><th class="cs-price">Managed RDS ~$/mo</th><th class="cs-price">CloudNativePG ~$/mo</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Large transactional DB (32 vCPU, 1.3 TB, HA)</td><td class="cs-price">~$7,200</td><td class="cs-price">~$2,300</td></tr>
+                        <tr><td>Mid-size application DB (16 vCPU, 1.2 TB, HA)</td><td class="cs-price">~$2,900</td><td class="cs-price">~$1,150</td></tr>
+                        <tr><td>Reporting DB (8 vCPU, single-AZ)</td><td class="cs-price">~$700</td><td class="cs-price">~$400</td></tr>
+                        <tr><td>~8 small service databases</td><td class="cs-price">~$250</td><td class="cs-price">~$40</td></tr>
+                        <tr class="cs-baseline"><td>Total</td><td class="cs-price">~$11,050</td><td class="cs-price">~$3,900</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="cs-callout">
+                <p style="margin-bottom:0.75rem;"><strong>The provisioned-IOPS trap.</strong> On that fleet, a large share of the managed bill was provisioned IOPS (io1) and a network-optimized instance class chosen to feed it. In production we repeatedly find that general-purpose gp3 storage carries the same workloads without it — and when it does, that line, often the single largest, simply disappears.</p>
+                <p>We're honest about where the saving comes from: it's a <em>"gp3 is enough"</em> finding, not a free lunch. If a workload genuinely needs provisioned IOPS, CloudNativePG mounts the same EBS and pays the same for it — so the win there narrows to the instance premium and storage price. The way to know is to measure the actual I/O the current fleet drives before committing to either number.</p>
+            </div>
+            <p class="cs-note">Figures are order-of-magnitude estimates against public list prices as of October 2026; actuals vary with region, instance pricing (Graviton and committed-use discounts lower the CNPG column further), storage class, and HA level. Self-hosted compute is attributed at on-demand EC2 for a fair comparison; in practice it rides discounted, bin-packed nodes, so the real marginal cost is lower. The platform itself — Kubernetes, the operator, and the people who run them — is a real fixed cost not shown per-database; the economics assume it's amortized across a fleet, which is where self-hosting wins. The figures here are measured on PostgreSQL; the same instance-versus-managed structure drives equivalent savings for MySQL on Percona.</p>
+        </div>
+    </section>
+
+    <section class="cs-section">
+        <div class="container">
+            <h2>Same Database, Any Substrate</h2>
+            <p>Because the whole platform is Kubernetes-native and declarative, the database runs the <strong>same way everywhere</strong> — AWS, GCP, Azure, Alibaba Cloud, or bare metal in your own datacenter — provisioned, configured, backed up, and recovered from one source of truth. That's where the economics get genuinely lopsided: on owned hardware the per-instance meter disappears entirely, and the same manifests that ran your cloud databases run the metal ones. No rewrite, no second operational model, no lock-in to the one cloud that happens to host your data today.</p>
+        </div>
+    </section>
+
+    <section class="cs-cta">
+        <div class="container">
+            <h2>Run your own databases.</h2>
+            <p class="value-prop" style="margin: 1rem auto 2rem;">High-availability PostgreSQL or MySQL with tested, point-in-time recovery — architected, built, documented, and handed off to your team, with full control of the engine and the bill.</p>
+            <a href="index.html#contact" class="cta-button">Get in Touch</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 KATN Solutions. All rights reserved.</p>
+            <p>Infrastructure, Security & DevOps Consulting</p>
+            <a href="https://www.linkedin.com/company/katn-solutions/" target="_blank" class="footer-linkedin">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+        </div>
+    </footer>
+</body>
+</html>
