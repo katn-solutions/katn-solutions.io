@@ -1,0 +1,12 @@
+# aspis configuration for this repository.
+#
+# A static GitHub Pages site: no build step. The oracle is that every page parses as HTML.
+# xmllint exits 0 even on a parser error, so the error text on stderr is what fails the check.
+checks:
+  - name: html
+    run: >-
+      status=0;
+      for f in *.html; do
+        if xmllint --html --noout "$f" 2>&1 | grep -q "error"; then echo "html: $f"; status=1; fi;
+      done;
+      exit $status
