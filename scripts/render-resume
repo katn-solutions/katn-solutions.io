@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#
+# Render the published resume from resume/, never by editing the PDF.
+#
+#   scripts/render-resume          render nik-ogura-resume.pdf
+#   scripts/render-resume --check  prove the committed PDF is a render of the source
+#
+# The render is reproducible on one TeX installation: pdfTeX takes its timestamps
+# from SOURCE_DATE_EPOCH, and the trailer ID is emptied because pdfTeX derives it
+# from the output path, which pandoc places in a fresh temporary directory per run.
+
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+src="${root}/resume/nik-ogura-resume.md"
+pdf="${root}/nik-ogura-resume.pdf"
+
+render() {
+  SOURCE_DATE_EPOCH=1767225600 FORCE_SOURCE_DATE=1 \
+    TEXINPUTS="${root}/resume:" \
+    pandoc -f markdown -t pdf --pdf-engine=pdflatex \
+    --template "${root}/resume/resume-template.latex" --number-sections=false \
+    -V 'header-includes=\pdftrailerid{}' \
+    -o "$1" "${src}"
+}
+
+case "${1:-}" in
+  "")
+    render "${pdf}"
+    echo "rendered ${pdf}"
+    ;;
+  --check)
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "${tmp}"' EXIT
+    render "${tmp}/resume.pdf"
+    if cmp -s "${tmp}/resume.pdf" "${pdf}"; then
+      echo "nik-ogura-resume.pdf matches its source"
+    else
+      echo "nik-ogura-resume.pdf is not a render of resume/nik-ogura-resume.md; run scripts/render-resume" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    echo "usage: scripts/render-resume [--check]" >&2
+    exit 2
+    ;;
+esac
