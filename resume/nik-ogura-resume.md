@@ -47,7 +47,7 @@ https://github.com/nikogura \textbar{} https://www.linkedin.com/in/nikogura/ \te
 
 • Briefed the board of directors on security posture and readiness — what was in place, what was still needed, and the cost/benefit and limits of each option — and surfaced the missing QA function and its impact on quality, release readiness, and security so the board could fund remediation
 
-• Designed the architecture, wrote the full application, and presented it to Bermuda's regulator for Terrace's digital-asset business license; accepted with no issues raised
+• Designed the architecture and wrote the full application for Terrace's digital-asset business license in Bermuda; accepted by the regulator with no issues raised
 
 • Designed and taught the organization's automated testing program (unit, integration, acceptance, TDD, BDD) and established continuous acceptance testing that distills "customer happiness" into a signal a computer can measure — verifying the contract (shape, types, content) continuously in production — and brought TDD and BDD discipline to infrastructure code, not just applications
 
