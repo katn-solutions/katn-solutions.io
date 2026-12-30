@@ -13,7 +13,7 @@ https://github.com/nikogura \textbar{} https://www.linkedin.com/in/nikogura/ \te
 
 • **Reliability & Operations** — authored multiple organizations' production-readiness gates covering observability, quality, resilience, performance, and disaster recovery. Built federated open-source observability at 2M+ events a day and led IMS-based incident response across organizations. At one, a former executive with privileged access seized the company's source-control org and production data and locked everyone out — directed the forensic response and rebuilt production from secured backups in hours, with zero customer data loss and the zero-trust architecture, designed for exactly this, holding under live attack from the ultimate insider threat.
 
-• **Quality & Delivery Engineering** — designed and taught automated testing programs (unit, integration, acceptance, TDD, BDD) and established continuous acceptance testing that proves the running system matches intent. Built AI-assisted diagnostics cutting MTTR 85% and DORA delivery metrics that replace subjective debate with evidence.
+• **Quality & Delivery Engineering** — designed and taught automated testing programs (unit, integration, acceptance, TDD, BDD) and established continuous acceptance testing that proves the running system matches intent. Built AI-assisted diagnostics cutting MTTR 85% and DORA delivery metrics that replace debate with evidence.
 
 • **Engineering Standards & Discipline** — authored the standards organizations run on: coding standards across multiple languages, Kubernetes and GitOps, documentation, and security and third-party-risk frameworks — for both human engineers and the AI coding agents now writing production code. Wrote custom linters that enforce them, and published canonical engineering and documentation standards — and a 60+-article engineering blog — at https://nikogura.com.
 
@@ -45,7 +45,9 @@ https://github.com/nikogura \textbar{} https://www.linkedin.com/in/nikogura/ \te
 
 **[Terrace](https://app.terrace.fi)** | *Director of Infrastructure and Security, promoted to CIO* | Jun 2023 - Mar 2025
 
-• Briefed the board of directors on security posture and readiness — articulating what was in place, what was still needed, and the cost/benefit and limits of each option so non-technical directors could make informed risk decisions — and surfaced the absence of a QA function and its downstream impact on quality, release readiness, and security so the board could fund remediation
+• Briefed the board of directors on security posture and readiness — what was in place, what was still needed, and the cost/benefit and limits of each option — and surfaced the missing QA function and its impact on quality, release readiness, and security so the board could fund remediation
+
+• Designed the architecture, wrote the full application, and presented it to Bermuda's regulator for Terrace's digital-asset business license; accepted with no issues raised
 
 • Designed and taught the organization's automated testing program (unit, integration, acceptance, TDD, BDD) and established continuous acceptance testing that distills "customer happiness" into a signal a computer can measure — verifying the contract (shape, types, content) continuously in production — and brought TDD and BDD discipline to infrastructure code, not just applications
 
@@ -71,7 +73,7 @@ https://github.com/nikogura \textbar{} https://www.linkedin.com/in/nikogura/ \te
 
 • Formally trained in Incident Management (IMS) by Jesse Robbins — who brought incident command out of emergency services and into IT, where it is known as IMS; ran the Chef-based production platform and incident-management game days to proactively test resilience and response, and built a self-bootstrapping Kubernetes platform for SaaS, cloud-prem, on-prem, and fully air-gapped installations — with Rook (Ceph on Kubernetes) for distributed storage, and air-gapped delivery under a DARPA grant — that a customer (Cisco) called "the easiest, highest quality software installation we have ever seen"
 
-• Isolated and resolved subtle thundering-herd failures that collapsed the platform's load balancing under massive synchronized traffic spikes — a deep networking and distributed-systems problem to diagnose and fix — and built the data-collection and reporting pipeline around the voice-bot product that enabled epidemiological COVID contact tracing
+• Isolated and resolved subtle thundering-herd failures that collapsed the platform's load balancing under massive synchronized traffic spikes, and built the data-collection and reporting pipeline around the voice-bot product that enabled epidemiological COVID contact tracing
 
 **[Scribd](https://www.scribd.com)** | *Principal DevSecOps Engineer* | 2018 - 2020
 
@@ -103,9 +105,9 @@ https://github.com/nikogura \textbar{} https://www.linkedin.com/in/nikogura/ \te
 
 **SRE & Reliability:** Production-readiness standards, SLIs/SLOs & error budgets, on-call, disaster recovery (RPO/RTO), capacity & performance, self-healing/resilience, MTTR/MTTD reduction
 
-**Incident Response:** Incident Management System (IMS, certified — Blackrock 3 Partners), on-call & escalation, major-incident/forensic response, post-incident review, AI-assisted triage & automated remediation, resilience game days
+**Incident Response:** Incident Management System (IMS, certified — Blackrock 3 Partners), on-call & escalation, major-incident/forensic response, post-incident review, AI-assisted triage & automated remediation, game days
 
-**QA & Testing:** Automated testing program design, unit/integration/acceptance testing, TDD, BDD, continuous acceptance testing, test-driven infrastructure, quality gates, compliance-as-code / evidence-as-test-output, QA function establishment
+**QA & Testing:** Automated testing program design, unit/integration/acceptance testing, TDD, BDD, continuous acceptance testing, test-driven infrastructure, quality gates, compliance-as-code / evidence-as-test-output, QA function setup
 
 **Observability:** Prometheus, Thanos, Grafana, Loki, Tempo, OpenTelemetry, federated multi-cluster monitoring, DORA metrics, observability literacy & standards
 
